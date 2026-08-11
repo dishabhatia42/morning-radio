@@ -1,0 +1,234 @@
+---
+import '../styles/global.css';
+import { tracks, playlists } from '../data/tracks.js';
+---
+
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>मॉर्निंग रेडियो · Morning Radio</title>
+    <meta name="description" content="पुराने गीत, नई सुबह — old Hindi film songs, playing on a balcony in the morning." />
+    <meta name="theme-color" content="#2f6ea8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Social card. Without these the link pastes into WhatsApp as bare text. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="मॉर्निंग रेडियो · Morning Radio" />
+    <meta property="og:description" content="पुराने गीत, नई सुबह — old Hindi film songs, playing on a balcony in the morning." />
+    <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Serif+Devanagari:wght@600&display=swap"
+    />
+  </head>
+
+  <body>
+    <div class="plate"></div>
+
+    <!-- Live, and always Indian Standard Time regardless of where the visitor is.
+         The whole conceit is that you are on that balcony, not wherever they are. -->
+    <div class="chrome chrome--left clock">
+      <span id="clock-date"></span>
+      <span class="clock__sep">·</span>
+      <span id="clock-h">—</span><span class="clock__colon">:</span><span id="clock-m">—</span>
+      <span id="clock-p" class="clock__period"></span>
+    </div>
+
+    <div class="chrome chrome--center">
+      <!-- Inert until the presence counter is built — .presence stays display:none
+           until something sets data-visible. Kept as the mounting point. -->
+      <div class="presence" id="presence">
+        <span class="presence__dot"><span></span><span></span></span>
+        <span id="presence-count">0</span>
+        <span style="opacity:.7">सुन रहे हैं</span>
+      </div>
+    </div>
+
+    <div class="chrome chrome--right">
+      <a class="pill-link" href={playlists.spotify} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+          ><path
+            d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.586 14.424a.623.623 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 1 1-.277-1.215c3.809-.871 7.077-.496 9.712 1.115.293.18.386.563.207.857Zm1.223-2.722a.78.78 0 0 1-1.072.257c-2.687-1.652-6.785-2.13-9.965-1.166a.78.78 0 1 1-.452-1.492c3.632-1.102 8.147-.568 11.232 1.329a.78.78 0 0 1 .257 1.072Zm.105-2.835c-3.223-1.914-8.54-2.09-11.617-1.156a.935.935 0 1 1-.542-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.956 1.608Z"
+          ></path></svg
+        >
+        <span>Spotify</span>
+        <svg class="pill-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+          ><path d="M7 17 17 7M9 7h8v8"></path></svg
+        >
+      </a>
+      <a class="pill-link" href={playlists.ytMusic} target="_blank" rel="noopener" hidden={playlists.ytMusic === '#'}>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+          ><path
+            d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18.4a8.4 8.4 0 1 1 0-16.8 8.4 8.4 0 0 1 0 16.8ZM9.9 8.4v7.2L16.2 12 9.9 8.4Z"
+          ></path></svg
+        >
+        <span>YT Music</span>
+        <svg class="pill-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+          ><path d="M7 17 17 7M9 7h8v8"></path></svg
+        >
+      </a>
+    </div>
+
+    <main class="stage">
+      <div class="masthead">
+        <!-- PLACEHOLDER — replaced by an <img src="/logo.svg"> once the lettering is drawn. -->
+        <h1 class="masthead__title"><span>मॉर्निंग</span><span>रेडियो</span></h1>
+        <p class="masthead__tagline">पुराने गीत, नई सुबह</p>
+      </div>
+
+      <div class="player" id="player">
+        <div class="engine"><div id="engine"></div></div>
+
+        <img class="player__cover" id="cover" alt="" width="56" height="56" />
+
+        <div class="player__meta">
+          <div class="player__title" id="track-title">…</div>
+          <div class="player__artist" id="track-artist"></div>
+          <input class="player__seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+        </div>
+
+        <div class="player__controls">
+          <button class="player__btn" id="prev" type="button" aria-label="Previous track">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zM19 6l-9 6 9 6z"></path></svg>
+          </button>
+          <button class="player__btn player__btn--play" id="toggle" type="button" aria-label="Play">
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"
+              ><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg
+            >
+          </button>
+          <button class="player__btn" id="next" type="button" aria-label="Next track">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM5 6l9 6-9 6z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script is:inline>
+      // Hindi weekday and month names, indexed off the IST calendar rather than
+      // the visitor's own — someone opening this in London still sees मंगलवार
+      // if it's already Tuesday in India.
+      const DAYS = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+      const MONTHS = [
+        'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
+        'जुलाई', 'अगस्त', 'सितम्बर', 'अक्तूबर', 'नवम्बर', 'दिसम्बर',
+      ];
+      const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+      function paintClock() {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'short',
+          day: 'numeric',
+          month: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }).formatToParts(new Date());
+
+        const get = (type) => parts.find((p) => p.type === type)?.value ?? '';
+
+        const day = DAYS[WEEKDAY_INDEX[get('weekday')]] ?? '';
+        const month = MONTHS[Number(get('month')) - 1] ?? '';
+
+        document.getElementById('clock-date').textContent = `${day}, ${get('day')} ${month}`;
+        document.getElementById('clock-h').textContent = get('hour');
+        document.getElementById('clock-m').textContent = get('minute');
+        document.getElementById('clock-p').textContent = get('dayPeriod').toLowerCase();
+      }
+
+      paintClock();
+      setInterval(paintClock, 15000);
+    </script>
+
+    <script is:inline define:vars={{ tracks }}>
+      let yt = null;
+      // Drop in at a random point in the playlist, the way tuning into a station
+      // mid-broadcast does. Starting every visitor on track 1 breaks the illusion.
+      let index = Math.floor(Math.random() * tracks.length);
+      let scrubbing = false;
+
+      const $ = (id) => document.getElementById(id);
+      const coverUrl = (id, res) => `https://i.ytimg.com/vi/${id}/${res}.jpg`;
+
+      function paintTrack() {
+        const t = tracks[index];
+        $('track-title').textContent = t.title;
+        $('track-artist').textContent = t.artist;
+        const img = $('cover');
+        // maxres doesn't exist for every upload; YouTube serves a 120px grey
+        // placeholder instead of a 404, so fall back on natural width.
+        img.onload = () => {
+          if (img.naturalWidth <= 120) img.src = coverUrl(t.id, 'hqdefault');
+        };
+        img.src = coverUrl(t.id, 'maxresdefault');
+      }
+
+      function paintPlaying(playing) {
+        $('icon-play').style.display = playing ? 'none' : '';
+        $('icon-pause').style.display = playing ? '' : 'none';
+        $('toggle').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      }
+
+      function load(i) {
+        index = (i + tracks.length) % tracks.length;
+        paintTrack();
+        if (yt) yt.loadVideoById(tracks[index].id);
+      }
+
+      window.onYouTubeIframeAPIReady = () => {
+        yt = new YT.Player('engine', {
+          videoId: tracks[index].id,
+          playerVars: {
+            controls: 0,
+            disablekb: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            enablejsapi: 1,
+          },
+          events: {
+            onReady: () => {
+              // Browsers block unmuted autoplay, so this usually no-ops and the
+              // pill just sits on Play until the first click. That's fine.
+              yt.playVideo();
+            },
+            onStateChange: (e) => {
+              paintPlaying(e.data === YT.PlayerState.PLAYING);
+              if (e.data === YT.PlayerState.ENDED) load(index + 1);
+            },
+          },
+        });
+      };
+
+      $('toggle').addEventListener('click', () => {
+        if (!yt) return;
+        const s = yt.getPlayerState();
+        s === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo();
+      });
+      $('prev').addEventListener('click', () => load(index - 1));
+      $('next').addEventListener('click', () => load(index + 1));
+
+      const seek = $('seek');
+      seek.addEventListener('input', () => (scrubbing = true));
+      seek.addEventListener('change', () => {
+        if (yt) yt.seekTo((seek.value / 1000) * yt.getDuration(), true);
+        scrubbing = false;
+      });
+
+      setInterval(() => {
+        if (!yt || scrubbing || !yt.getDuration) return;
+        const d = yt.getDuration();
+        if (d > 0) seek.value = Math.round((yt.getCurrentTime() / d) * 1000);
+      }, 250);
+
+      paintTrack();
+    </script>
+    <script is:inline src="https://www.youtube.com/iframe_api"></script>
+  </body>
+</html>

@@ -1,0 +1,413 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Sampled off the balcony render — these are the fallback plate colours,
+     and they also tint the scrim so it never reads as flat black. */
+  --sky-high: #cfa76a;
+  --sky-low: #e0913f;
+  --shade: #3a2617;
+  --cream: #f6ead2;
+
+  --font-latin: ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-deva: 'Noto Sans Devanagari', var(--font-latin);
+  --font-deva-display: 'Noto Serif Devanagari', var(--font-deva);
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-latin);
+  color: var(--cream);
+  background: var(--shade);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- the plate ---------- */
+
+/* The gradient is the second layer, so it still shows if the AVIF is missing —
+   which it is until `npm run plate` has been run. */
+.plate {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--shade);
+  background-image: url('/plate.avif'), linear-gradient(170deg, #8fbfe0 0%, #b9d6e8 34%, #d9c08a 68%, #a8623c 100%);
+  background-size: cover;
+  background-position: center 45%;
+}
+
+/* Portrait phones crop the landscape plate hard enough to lose the radio,
+   so they get their own render instead. */
+@media (max-aspect-ratio: 3 / 4) {
+  .plate {
+    background-image: url('/plate-portrait.avif'), linear-gradient(170deg, #8fbfe0 0%, #b9d6e8 34%, #d9c08a 68%, #a8623c 100%);
+    background-position: center center;
+  }
+}
+
+/* Legibility scrim. Deliberately stronger at the top than saloon.wtf's,
+   because the mid-ground here is rendered rooftops rather than a flat plane. */
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    /* Soft pool behind the masthead. Keeps the lettering cream instead of
+       forcing it dark, and spares the rest of the sky. */
+    radial-gradient(ellipse 56% 44% at 50% 28%, rgba(38, 56, 76, 0.42) 0%, rgba(38, 56, 76, 0.22) 55%, rgba(38, 56, 76, 0) 78%),
+    /* Heavier than saloon.wtf's, because this sky is pale where theirs was dark
+       and the 13px chrome has to survive on top of it. */
+    linear-gradient(to bottom, rgba(38, 52, 70, 0.52) 0%, rgba(38, 52, 70, 0) 24%),
+    linear-gradient(to top, rgba(58, 38, 23, 0.44) 0%, rgba(58, 38, 23, 0) 30%);
+}
+
+/* ---------- chrome ---------- */
+
+.chrome {
+  position: fixed;
+  top: 20px;
+  z-index: 2;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(252, 246, 236, 0.9);
+  text-shadow: 0 1px 3px rgba(28, 40, 54, 0.7);
+}
+
+.chrome--left {
+  left: 20px;
+}
+
+/* Devanagari day and month names sit inline with Latin digits, so the stack has
+   to cover both. tabular-nums keeps the minute from jittering the line. */
+.clock {
+  font-family: var(--font-deva);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock__sep,
+.clock__period {
+  opacity: 0.6;
+}
+
+.clock__sep {
+  margin: 0 0.15em;
+}
+
+.clock__period {
+  margin-left: 0.25em;
+}
+
+.chrome--center {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chrome--right {
+  right: 20px;
+  display: flex;
+  gap: 18px;
+}
+
+.clock__colon {
+  animation: blink 1s step-end infinite;
+}
+
+/* Dims rather than vanishes. A colon that disappears completely reads as a
+   missing character in a still, which is how it looked in screenshots. */
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.presence {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.presence[data-visible='true'] {
+  display: flex;
+}
+
+.presence__dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+}
+
+.presence__dot span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #7cc36a;
+}
+
+.presence__dot span:first-child {
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+  70%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 150ms ease;
+}
+
+.pill-link:hover {
+  opacity: 1;
+}
+
+/* display:inline-flex above outranks the UA sheet's [hidden] rule, so the
+   attribute needs restating here or hidden links still render. */
+.pill-link[hidden] {
+  display: none;
+}
+
+.pill-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pill-link__arrow {
+  opacity: 0.5;
+}
+
+/* ---------- stage ---------- */
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.masthead {
+  margin-top: 14vh;
+  text-align: center;
+}
+
+/* PLACEHOLDER lettering. Gets replaced by /logo.svg — see README.
+   Real Devanagari signage needs one continuous shirorekha per line,
+   which a webfont cannot give us. */
+.masthead__title {
+  margin: 0;
+  font-family: var(--font-deva-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 11vw, 7.5rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: #fdf6e6;
+  text-shadow: 0 2px 30px rgba(58, 38, 23, 0.4);
+}
+
+.masthead__title span {
+  display: block;
+}
+
+/* Pulled up hard: the display face leaves a lot of trailing leading, which was
+   dropping the tagline off the sky and onto the rooftops. */
+/* Lands on the rooftop line, which is the highest-frequency part of the plate.
+   Needs its own weight and a tight shadow — the scrim alone can't carry it. */
+.masthead__tagline {
+  margin: -0.5em 0 0;
+  font-family: var(--font-deva);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 2.15vw, 1.5rem);
+  letter-spacing: 0.05em;
+  color: #fdf8ee;
+  text-shadow:
+    0 1px 2px rgba(24, 36, 50, 0.6),
+    0 2px 16px rgba(24, 36, 50, 0.75);
+}
+
+.masthead__tagline::before,
+.masthead__tagline::after {
+  content: '·';
+  margin: 0 0.7em;
+  opacity: 0.55;
+}
+
+/* ---------- player ---------- */
+
+/* The audio engine. YouTube serves the stream; the pill below is only a skin
+   sending commands to it over the IFrame API. */
+.engine {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player {
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(48, 30, 18, 0.42);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgba(246, 234, 210, 0.14);
+}
+
+.player__cover {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(246, 234, 210, 0.1);
+}
+
+.player__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.player__title {
+  font-family: var(--font-deva);
+  font-size: 15px;
+  color: #fdf6e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player__artist {
+  font-family: var(--font-deva);
+  font-size: 13px;
+  color: rgba(253, 246, 230, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player__seek {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: rgba(246, 234, 210, 0.22);
+  cursor: pointer;
+}
+
+.player__seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fdf6e6;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.player:hover .player__seek::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.player__controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player__btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(253, 246, 230, 0.75);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.player__btn:hover {
+  color: #fdf6e6;
+}
+
+.player__btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.player__btn--play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fdf6e6;
+  color: #3a2617;
+}
+
+.player__btn--play:hover {
+  color: #3a2617;
+}
+
+.player__btn--play svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 560px) {
+  .player {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .player__cover {
+    width: 46px;
+    height: 46px;
+  }
+
+  .chrome--right {
+    gap: 12px;
+  }
+
+  .pill-link span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock__colon,
+  .presence__dot span:first-child {
+    animation: none;
+  }
+}
