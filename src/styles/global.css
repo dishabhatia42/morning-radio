@@ -65,69 +65,11 @@ body {
   animation: breathe 34s ease-in-out infinite;
 }
 
-/* ---------- rustling foliage ---------- */
-
-/* The plants are painted into a flat image, so they can't be moved directly.
-   These are second copies of the whole plate, masked down to just the left and
-   right plant clusters and swayed independently. The mask feathers to
-   transparent well before the clump ends, so the moving patch blends into the
-   still image underneath instead of showing a seam. */
-.leaves {
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.leaves--left {
-  -webkit-mask-image: linear-gradient(to right, #000 0 8%, rgba(0, 0, 0, 0.55) 13%, transparent 19%);
-  mask-image: linear-gradient(to right, #000 0 8%, rgba(0, 0, 0, 0.55) 13%, transparent 19%);
-  transform-origin: 6% 28%;
-  animation: sway-left 6.5s ease-in-out infinite;
-}
-
-.leaves--right {
-  -webkit-mask-image: linear-gradient(to left, #000 0 10%, rgba(0, 0, 0, 0.55) 16%, transparent 24%);
-  mask-image: linear-gradient(to left, #000 0 10%, rgba(0, 0, 0, 0.55) 16%, transparent 24%);
-  transform-origin: 94% 72%;
-  animation: sway-right 8.2s ease-in-out infinite;
-}
-
-/* Uneven stops on purpose — an even there-and-back reads as a metronome rather
-   than as wind. The rotations are fractions of a degree; anything larger and the
-   painted leaves visibly slide against the static copy beneath. */
-@keyframes sway-left {
-  0%,
-  100% {
-    transform: rotate(0deg) translate(0, 0);
-  }
-  22% {
-    transform: rotate(0.72deg) translate(3.4px, -1.6px);
-  }
-  49% {
-    transform: rotate(-0.34deg) translate(-1.9px, 1px);
-  }
-  73% {
-    transform: rotate(0.9deg) translate(4.4px, -0.9px);
-  }
-}
-
-@keyframes sway-right {
-  0%,
-  100% {
-    transform: rotate(0deg) translate(0, 0);
-  }
-  18% {
-    transform: rotate(-0.64deg) translate(-3px, -1.3px);
-  }
-  44% {
-    transform: rotate(0.43deg) translate(2.3px, 1.3px);
-  }
-  71% {
-    transform: rotate(-0.98deg) translate(-4.7px, -2.1px);
-  }
-}
+/* Foliage sway was tried here and removed. Masking a plant cluster out of a flat
+   image and transforming it moves the whole clump as one rigid slab — the pot
+   and the stems travel with the leaves, which is the wrong physics and reads
+   worse than no motion at all. Real rustling needs the leaves as separate
+   layers, which would mean re-rendering the artwork in parts. */
 
 /* Portrait phones crop the landscape plate hard enough to lose the radio, so they
    get their own render — and the cup and the bougainvillea sit elsewhere in it. */
@@ -648,8 +590,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .clock__colon,
   .presence__dot span:first-child,
-  .scene,
-  .leaves {
+  .scene {
     animation: none;
   }
 
