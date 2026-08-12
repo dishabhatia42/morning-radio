@@ -33,24 +33,167 @@ body {
 
 /* ---------- the plate ---------- */
 
-/* The gradient is the second layer, so it still shows if the AVIF is missing —
-   which it is until `npm run plate` has been run. */
 .plate {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: var(--shade);
-  background-image: url('/plate.avif'), linear-gradient(170deg, #8fbfe0 0%, #b9d6e8 34%, #d9c08a 68%, #a8623c 100%);
-  background-size: cover;
-  background-position: center 45%;
+  overflow: hidden;
+  /* Still shows if the AVIFs are missing — which they are until `npm run plate`. */
+  background: var(--shade) linear-gradient(170deg, #8fbfe0 0%, #b9d6e8 34%, #d9c08a 68%, #a8623c 100%);
 }
 
-/* Portrait phones crop the landscape plate hard enough to lose the radio,
-   so they get their own render instead. */
+/* Hand-rolled `cover`. A background-size:cover image crops differently at every
+   viewport, so an overlay could never stay glued to the coffee cup. Sizing this
+   element to the plate's exact aspect ratio instead puts the artwork and the
+   animated bits in one shared coordinate space, so the percentages below always
+   land on the same painted pixels. */
+.scene {
+  --ar-w: 1635;
+  --ar-h: 962;
+  --cup-x: 44%;
+  --cup-y: 78.5%;
+  --vine-x: 88%;
+  --vine-y: 17%;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100vh * var(--ar-w) / var(--ar-h)));
+  height: max(100vh, calc(100vw * var(--ar-h) / var(--ar-w)));
+  background: url('/plate.avif') center / 100% 100% no-repeat;
+  transform: translate(-50%, -50%);
+  animation: breathe 54s ease-in-out infinite;
+}
+
+/* Portrait phones crop the landscape plate hard enough to lose the radio, so they
+   get their own render — and the cup and the bougainvillea sit elsewhere in it. */
 @media (max-aspect-ratio: 3 / 4) {
-  .plate {
-    background-image: url('/plate-portrait.avif'), linear-gradient(170deg, #8fbfe0 0%, #b9d6e8 34%, #d9c08a 68%, #a8623c 100%);
-    background-position: center center;
+  .scene {
+    --ar-w: 1024;
+    --ar-h: 1536;
+    --cup-x: 46%;
+    --cup-y: 83%;
+    --vine-x: 87%;
+    --vine-y: 29%;
+    background-image: url('/plate-portrait.avif');
+  }
+}
+
+/* Barely perceptible. The frame should feel like it's breathing, not zooming —
+   if you can consciously see this happening it's too strong. */
+@keyframes breathe {
+  50% {
+    transform: translate(-50%, -50%) scale(1.028);
+  }
+}
+
+/* ---------- steam ---------- */
+
+.steam {
+  position: absolute;
+  left: var(--cup-x);
+  top: var(--cup-y);
+  width: 7%;
+  height: 20%;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.steam span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 253, 247, 0.55) 0%, rgba(255, 253, 247, 0) 70%);
+  filter: blur(5px);
+  opacity: 0;
+  animation: rise 7.5s ease-in-out infinite;
+}
+
+.steam span:nth-child(2) {
+  animation-delay: 2.5s;
+  animation-duration: 8.5s;
+}
+
+.steam span:nth-child(3) {
+  animation-delay: 5s;
+  animation-duration: 9s;
+}
+
+/* Rises, widens and wanders slightly off-axis — steam that goes straight up in a
+   dead line reads as a graphic, not as heat. */
+@keyframes rise {
+  0% {
+    transform: translate(-50%, 0) scale(0.5);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  60% {
+    transform: translate(-24%, -230%) scale(1.15);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-72%, -430%) scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* ---------- bougainvillea ---------- */
+
+/* The leaves in the plate are painted, so they can't be made to move. Petals
+   coming loose off the vine is the readable substitute for wind. */
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals span {
+  position: absolute;
+  left: 84%;
+  top: 11%;
+  width: 11px;
+  aspect-ratio: 1.35;
+  border-radius: 62% 38% 54% 46%;
+  background: rgba(233, 122, 143, 0.9);
+  opacity: 0;
+  animation: drift 26s linear infinite;
+}
+
+.petals span:nth-child(2) {
+  animation-delay: 7s;
+  animation-duration: 31s;
+}
+
+.petals span:nth-child(3) {
+  animation-delay: 15s;
+  animation-duration: 23s;
+}
+
+.petals span:nth-child(4) {
+  animation-delay: 21s;
+  animation-duration: 35s;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-58vw, 74vh) rotate(520deg);
+    opacity: 0;
   }
 }
 
@@ -407,7 +550,15 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .clock__colon,
-  .presence__dot span:first-child {
+  .presence__dot span:first-child,
+  .scene {
     animation: none;
+  }
+
+  /* Steam and petals are pure decoration, so they go entirely rather than
+     freezing mid-flight where a half-faded petal would look like a bug. */
+  .steam,
+  .petals {
+    display: none;
   }
 }
