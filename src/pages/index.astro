@@ -33,12 +33,14 @@ import { tracks, playlists } from '../data/tracks.js';
   <body>
     <div class="plate">
       <div class="scene">
+        <div class="leaves leaves--left" aria-hidden="true"></div>
+        <div class="leaves leaves--right" aria-hidden="true"></div>
         <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
       </div>
       <!-- Outside .scene deliberately: the vine is at 88% of the image width and
            gets cropped away on narrower windows, so scene-anchored petals spawned
            off-screen. Viewport-anchored, they always drift in from the top right. -->
-      <div class="petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </div>
 
     <!-- Live, and always Indian Standard Time regardless of where the visitor is.

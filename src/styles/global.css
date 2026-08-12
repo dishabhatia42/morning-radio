@@ -62,7 +62,71 @@ body {
   height: max(100vh, calc(100vw * var(--ar-h) / var(--ar-w)));
   background: url('/plate.avif') center / 100% 100% no-repeat;
   transform: translate(-50%, -50%);
-  animation: breathe 54s ease-in-out infinite;
+  animation: breathe 34s ease-in-out infinite;
+}
+
+/* ---------- rustling foliage ---------- */
+
+/* The plants are painted into a flat image, so they can't be moved directly.
+   These are second copies of the whole plate, masked down to just the left and
+   right plant clusters and swayed independently. The mask feathers to
+   transparent well before the clump ends, so the moving patch blends into the
+   still image underneath instead of showing a seam. */
+.leaves {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.leaves--left {
+  -webkit-mask-image: linear-gradient(to right, #000 0 8%, rgba(0, 0, 0, 0.55) 13%, transparent 19%);
+  mask-image: linear-gradient(to right, #000 0 8%, rgba(0, 0, 0, 0.55) 13%, transparent 19%);
+  transform-origin: 6% 28%;
+  animation: sway-left 6.5s ease-in-out infinite;
+}
+
+.leaves--right {
+  -webkit-mask-image: linear-gradient(to left, #000 0 10%, rgba(0, 0, 0, 0.55) 16%, transparent 24%);
+  mask-image: linear-gradient(to left, #000 0 10%, rgba(0, 0, 0, 0.55) 16%, transparent 24%);
+  transform-origin: 94% 72%;
+  animation: sway-right 8.2s ease-in-out infinite;
+}
+
+/* Uneven stops on purpose — an even there-and-back reads as a metronome rather
+   than as wind. The rotations are fractions of a degree; anything larger and the
+   painted leaves visibly slide against the static copy beneath. */
+@keyframes sway-left {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  22% {
+    transform: rotate(0.72deg) translate(3.4px, -1.6px);
+  }
+  49% {
+    transform: rotate(-0.34deg) translate(-1.9px, 1px);
+  }
+  73% {
+    transform: rotate(0.9deg) translate(4.4px, -0.9px);
+  }
+}
+
+@keyframes sway-right {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  18% {
+    transform: rotate(-0.64deg) translate(-3px, -1.3px);
+  }
+  44% {
+    transform: rotate(0.43deg) translate(2.3px, 1.3px);
+  }
+  71% {
+    transform: rotate(-0.98deg) translate(-4.7px, -2.1px);
+  }
 }
 
 /* Portrait phones crop the landscape plate hard enough to lose the radio, so they
@@ -109,17 +173,17 @@ body {
   background: radial-gradient(circle, rgba(255, 253, 247, 0.55) 0%, rgba(255, 253, 247, 0) 70%);
   filter: blur(5px);
   opacity: 0;
-  animation: rise 7.5s ease-in-out infinite;
+  animation: rise 5.2s ease-in-out infinite;
 }
 
 .steam span:nth-child(2) {
-  animation-delay: 2.5s;
-  animation-duration: 8.5s;
+  animation-delay: 1.7s;
+  animation-duration: 5.9s;
 }
 
 .steam span:nth-child(3) {
-  animation-delay: 5s;
-  animation-duration: 9s;
+  animation-delay: 3.4s;
+  animation-duration: 6.4s;
 }
 
 /* Rises, widens and wanders slightly off-axis — steam that goes straight up in a
@@ -162,37 +226,70 @@ body {
   border-radius: 62% 38% 54% 46%;
   background: rgba(233, 122, 143, 0.9);
   opacity: 0;
-  animation: drift 26s linear infinite;
+  animation: drift 17s linear infinite;
 }
 
+/* Staggered on prime-ish offsets so they never fall into a visible rhythm. */
 .petals span:nth-child(2) {
-  animation-delay: 7s;
-  animation-duration: 31s;
+  top: 6%;
+  animation-delay: -3s;
+  animation-duration: 21s;
 }
 
 .petals span:nth-child(3) {
-  animation-delay: 15s;
-  animation-duration: 23s;
+  left: 91%;
+  top: 17%;
+  animation-delay: -8s;
+  animation-duration: 14.5s;
 }
 
 .petals span:nth-child(4) {
-  animation-delay: 21s;
-  animation-duration: 35s;
+  left: 78%;
+  animation-delay: -12s;
+  animation-duration: 24s;
 }
 
+.petals span:nth-child(5) {
+  left: 94%;
+  top: 8%;
+  width: 8px;
+  animation-delay: -17s;
+  animation-duration: 19s;
+}
+
+.petals span:nth-child(6) {
+  left: 74%;
+  top: 14%;
+  width: 9px;
+  animation-delay: -21s;
+  animation-duration: 26s;
+}
+
+.petals span:nth-child(7) {
+  left: 88%;
+  top: 20%;
+  animation-delay: -26s;
+  animation-duration: 16s;
+}
+
+/* Blown across the frame and out the left edge, not dropped. An earlier version
+   fell toward the table and faded out partway down, which read as a rendering
+   bug rather than a petal — nothing in the real world dissolves in mid-air. The
+   fall is shallow enough that they always exit the side while still up around
+   the rooftops, so they never reach the table to need a landing. */
 @keyframes drift {
   0% {
     transform: translate(0, 0) rotate(0deg);
     opacity: 0;
   }
-  8% {
+  6% {
     opacity: 0.9;
   }
-  85% {
-    opacity: 0.7;
+  93% {
+    opacity: 0.85;
   }
   100% {
-    transform: translate(-58vw, 74vh) rotate(520deg);
+    transform: translate(-118vw, 33vh) rotate(430deg);
     opacity: 0;
   }
 }
@@ -551,7 +648,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .clock__colon,
   .presence__dot span:first-child,
-  .scene {
+  .scene,
+  .leaves {
     animation: none;
   }
 
