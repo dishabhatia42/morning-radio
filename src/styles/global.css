@@ -288,14 +288,6 @@ body {
   margin-left: 0.25em;
 }
 
-.chrome--center {
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .chrome--right {
   right: 20px;
   display: flex;
@@ -311,41 +303,6 @@ body {
 @keyframes blink {
   50% {
     opacity: 0.25;
-  }
-}
-
-.presence {
-  display: none;
-  align-items: center;
-  gap: 8px;
-}
-
-.presence[data-visible='true'] {
-  display: flex;
-}
-
-.presence__dot {
-  position: relative;
-  width: 9px;
-  height: 9px;
-}
-
-.presence__dot span {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #7cc36a;
-}
-
-.presence__dot span:first-child {
-  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ping {
-  70%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
   }
 }
 
@@ -589,7 +546,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .clock__colon,
-  .presence__dot span:first-child,
   .scene {
     animation: none;
   }

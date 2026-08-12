@@ -50,16 +50,6 @@ import { tracks, playlists } from '../data/tracks.js';
       <span id="clock-p" class="clock__period"></span>
     </div>
 
-    <div class="chrome chrome--center">
-      <!-- Inert until the presence counter is built — .presence stays display:none
-           until something sets data-visible. Kept as the mounting point. -->
-      <div class="presence" id="presence">
-        <span class="presence__dot"><span></span><span></span></span>
-        <span id="presence-count">0</span>
-        <span style="opacity:.7">सुन रहे हैं</span>
-      </div>
-    </div>
-
     <div class="chrome chrome--right">
       <a class="pill-link" href={playlists.spotify} target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"

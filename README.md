@@ -64,5 +64,15 @@ each. The film grain is baked into the source image, not applied in CSS.
 - The title is placeholder webfont text. It should be drawn SVG artwork so the
   shirorekha runs as one continuous stroke per line, the way painted Devanagari
   signage does.
-- The listener count is unbuilt. `#presence` is the mounting point.
-- `og:image` is a relative path and should be absolute once there's a real domain.
+- `og:image` points at the Vercel URL and needs updating if a real domain is
+  attached.
+
+## Deliberately not built
+
+**A live listener count.** It was scoped and then dropped. At one listener it's a
+mirror showing you to yourself, which reads lonelier than showing nothing, and
+this isn't a site that draws a crowd.
+
+**Rustling leaves.** Masking a plant out of a flat painting and transforming it
+moves the clump as one rigid slab — pot and stems travel with the leaves. Real
+rustling needs the foliage rendered as separate layers.
