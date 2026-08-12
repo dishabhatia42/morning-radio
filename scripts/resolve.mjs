@@ -19,11 +19,12 @@ const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Public web client key, the one youtube.com ships in its own page source.
-const KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
-
+// No API key. This endpoint accepts an unauthenticated call as long as the client
+// context below is present. An earlier version hardcoded the public web key that
+// youtube.com ships in its own page source — harmless, but GitHub's scanner flags
+// any AIza-prefixed string as a leaked Google key, and the call works without it.
 async function search(query) {
-  const res = await fetch(`https://www.youtube.com/youtubei/v1/search?key=${KEY}&prettyPrint=false`, {
+  const res = await fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'accept-language': 'en-US,en;q=0.9' },
     body: JSON.stringify({
