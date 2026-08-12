@@ -61,11 +61,9 @@ each. The film grain is baked into the source image, not applied in CSS.
 
 ## Still to do
 
-- The title is placeholder webfont text. It should be drawn SVG artwork so the
-  shirorekha runs as one continuous stroke per line, the way painted Devanagari
-  signage does.
-- `og:image` points at the Vercel URL and needs updating if a real domain is
-  attached.
+- `og:image` and `og:url` point at the Vercel URL. They need updating if a real
+  domain is ever attached — a relative path won't work, because WhatsApp, Slack
+  and Twitter won't resolve one.
 
 ## Deliberately not built
 
@@ -76,3 +74,9 @@ this isn't a site that draws a crowd.
 **Rustling leaves.** Masking a plant out of a flat painting and transforming it
 moves the clump as one rigid slab — pot and stems travel with the leaves. Real
 rustling needs the foliage rendered as separate layers.
+
+**A drawn SVG title.** The masthead is set in Noto Serif Devanagari, so the
+shirorekha breaks between characters rather than running as one continuous
+stroke the way hand-painted shopfront signage does. Drawing it as artwork was
+considered and deliberately passed over — the webfont holds up at every size we
+ship, and the difference is one only a signwriter would notice.
